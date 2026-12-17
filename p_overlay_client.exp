@@ -1,0 +1,13 @@
+_p_ovl_cli_list_sessions
+_p_ovl_cli_connect
+_p_ovl_cli_disconnect
+_p_ovl_cli_create_overlay
+_p_ovl_cli_destroy_overlay
+_p_ovl_cli_lock_pixels
+_p_ovl_cli_present
+_p_ovl_cli_set_visible
+_p_ovl_cli_set_opacity
+_p_ovl_cli_set_custom_rect
+_p_ovl_cli_set_input_mode
+_p_ovl_cli_set_hit_rects
+_p_ovl_cli_poll_event

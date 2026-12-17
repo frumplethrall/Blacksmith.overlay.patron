@@ -36,7 +36,7 @@ int main(int argc, char **argv) {
     hci.window_title = "SDK Companion Demo";
 
     const char *ovl_patron = getenv("BLACKSMITH_OVERLAY_PATRON");
-    if (!ovl_patron || !ovl_patron[0]) ovl_patron = "../../../build/patrons/overlay.patron";
+    if (!ovl_patron || !ovl_patron[0]) ovl_patron = "../../build/overlay.patron";
     bs_host_t *host = bs_host_create(&hci);
     if (!host || bs_host_load_plugin(host, ovl_patron, NULL) != BS_FORGE_OK) {
         fprintf(stderr, "FAIL: demo host boot\n");

@@ -10,3 +10,6 @@
 ._*
 __pycache__/
 *.py[cod]
+examples/overlay_inproc_widget/overlay_widget_host
+examples/overlay_companion_ipc/companion_app
+examples/overlay_companion_ipc/demo_host

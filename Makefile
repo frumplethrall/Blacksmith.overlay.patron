@@ -32,6 +32,9 @@ all: $(BUNDLE_BIN) $(LIB_OVL_CLIENT)
 $(OBJ) $(BUILD):
 	@mkdir -p $@
 
+$(OBJ)/p_overlay_client.o: src/p_overlay_client.c | $(OBJ)
+	$(BS_CC) $(BS_HOST_CFLAGS) -fPIC $(LOCAL_INC) -MMD -MP -c $< -o $@
+
 $(OBJ)/%.o: src/%.c | $(OBJ)
 	$(BS_CC) $(BS_PATRON_CFLAGS) $(LOCAL_INC) -MMD -MP -c $< -o $@
 
@@ -72,12 +75,17 @@ audit: all
 	@echo "[PASS] $(PATRON_NAME).patron standalone SDK audit clean (MH_BUNDLE, 1 export, 0 frameworks, 0 globals, codesign OK)"
 	@bad_ovl=$$(otool -L $(LIB_OVL_CLIENT) | tail -n +2 | grep -vE '^[[:space:]]*(/usr/lib/libSystem\.B\.dylib|@rpath/libp_overlay_client\.dylib)[[:space:]]' || true); \
 	  [ -z "$$bad_ovl" ] || { echo "[FAIL] unexpected dep in libp_overlay_client.dylib: $$bad_ovl"; exit 1; }
-	@echo "[PASS] libp_overlay_client.dylib links strictly /usr/lib/libSystem.B.dylib"
+	@got_ovl=$$(nm -gU $(LIB_OVL_CLIENT) | awk '{print $$3}' | sort); \
+	  exp_ovl=$$(sort p_overlay_client.exp); \
+	  [ "$$got_ovl" = "$$exp_ovl" ] || { echo "[FAIL] libp_overlay_client.dylib export mismatch"; exit 1; }
+	@echo "[PASS] libp_overlay_client.dylib exports 13/13 symbols and links strictly /usr/lib/libSystem.B.dylib"
 
 test: all
 	$(BS_CC) $(BS_HOST_CFLAGS) -dynamiclib -Wl,-undefined,dynamic_lookup -Iinclude tests/test_p_overlay_plugin.c -o $(BUILD)/libtest_p_overlay_plugin.dylib
 	$(BS_CC) $(BS_HOST_CFLAGS) -Iinclude tests/test_p_overlay_gpu.c $(OBJS) $(LIB_OVL_CLIENT) $(BS_HOST_LDFLAGS) -Wl,-rpath,$(CURDIR)/$(BUILD) -Wl,-export_dynamic -o $(BUILD)/test_p_overlay_gpu
 	MTL_DEBUG_LAYER=1 $(BUILD)/test_p_overlay_gpu $(BUILD)/libtest_p_overlay_plugin.dylib
+	$(MAKE) -C examples/overlay_inproc_widget BLACKSMITH_SDK=$(abspath $(BLACKSMITH_SDK)) clean run
+	$(MAKE) -C examples/overlay_companion_ipc BLACKSMITH_SDK=$(abspath $(BLACKSMITH_SDK)) clean run
 
 install: all
 	@mkdir -p "$(DESTDIR)$(PATRONS_INSTALL_DIR)"

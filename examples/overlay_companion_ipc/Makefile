@@ -13,7 +13,7 @@ companion_app: companion_main.c
 
 demo_host: demo_host.c
 	$(CC) -arch arm64 -O2 -std=c23 -Wall -Wextra -Werror \
-		-I$(BLACKSMITH_SDK)/include -L$(BLACKSMITH_SDK)/lib -lblacksmith_host \
+		-I$(BLACKSMITH_SDK)/include $(BLACKSMITH_SDK)/lib/blacksmith.bsmith \
 		-Wl,-rpath,$(abspath $(BLACKSMITH_SDK)/lib) \
 		$< -o $@
 

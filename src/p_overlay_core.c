@@ -15,6 +15,7 @@
 #include "bs_bellows_mem_ops.h"
 #include "bs_nibbler.h"
 #include "bs_bellows_os.h"
+#include "bs_forge_temper_contract.h"
 #include "bs_forge_window_contract.h"
 
 #include <string.h>
@@ -271,15 +272,16 @@ static void ovl_subsys_shutdown(void *vctx) {
 static int ovl_subsys_init(const bs_forge_services_v1_t *svc, void **out_ctx) {
     if (!svc || !out_ctx) return BS_FORGE_ERR_INVALID;
     bs_mem_t *mem = NULL;
-    const bs_forge_resource_service_v1_t *res_svc = bs_forge_lookup_resource_v1(svc);
-    const bs_forge_window_service_v1_t   *win_svc = bs_forge_lookup_window_v1(svc);
+    const bs_forge_resource_service_v1_t *res_svc    = bs_forge_lookup_resource_v1(svc);
+    const bs_forge_window_service_v1_t   *win_svc    = bs_forge_lookup_window_v1(svc);
+    const bs_forge_temper_service_v1_t   *temper_svc = bs_forge_lookup_temper_v1(svc);
 
     p_overlay_ctx_t *c = (p_overlay_ctx_t *)bs_mem_host_calloc(mem, 1u, sizeof(*c));
     if (!c) return BS_FORGE_ERR_NOMEM;
     c->mem         = mem;
     c->nibbler     = bs_forge_lookup_nibbler_v1(svc);
     c->plugin_lock = (bs_lock_t)BS_LOCK_INIT;
-    c->surfs       = p_ovl_surf_create_mgr(mem, res_svc, win_svc);
+    c->surfs       = p_ovl_surf_create_mgr(mem, res_svc, win_svc, temper_svc);
     c->input_arb   = c->surfs ? p_ovl_input_create(mem, c->surfs) : NULL;
     if (!c->surfs || !c->input_arb) {
         ovl_subsys_shutdown(c);

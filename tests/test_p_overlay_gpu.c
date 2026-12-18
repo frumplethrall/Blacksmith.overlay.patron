@@ -11,6 +11,7 @@
 #include "p_overlay_contract.h"
 #include "p_overlay_client.h"
 #include "bs_bellows_mem_ops.h"
+#include "bs_bellows_os.h"
 
 #include <dirent.h>
 #include <sched.h>
@@ -160,7 +161,7 @@ static int count_dir_files(const char *dir_path) {
 
 int main(int argc, char **argv) {
     if (argc < 2) {
-        fprintf(stderr, "usage: %s <libtest_bs_overlay_plugin.dylib>\n", argv[0]);
+        fprintf(stderr, "usage: %s <libtest_p_overlay_plugin.dylib>\n", argv[0]);
         return 1;
     }
     char tmp_root[192], test_dir[256];
@@ -308,5 +309,55 @@ int main(int argc, char **argv) {
         return 1;
     }
     printf("[PASS] T3_TEARDOWN_CLEAN: plugin dlclose + socket/JSON unlink + zero leaks verified\n");
+
+    /* T4: Temper 2D dimension validation on overlay creation */
+    {
+        const char *tf = "/tmp/bs_test_ovl_temper_clamp.temper";
+        const char *body = "base=apple_m1\nmax_tex_dim_2d=128\n";
+        if (bs_os_write_file_atomic(tf, body, strlen(body)) != 0) {
+            fprintf(stderr, "FAIL T4: write .temper file failed\n");
+            return 1;
+        }
+        setenv("BS_OVERLAY_DISABLE_IPC", "1", 1);
+        bs_host_create_info_t hci2;
+        (void)bs_mem_zero(NULL, &hci2, sizeof(hci2));
+        hci2.size            = (uint32_t)sizeof(hci2);
+        hci2.abi_version     = BS_HOST_ABI_VERSION;
+        hci2.width           = 64u;
+        hci2.height          = 64u;
+        hci2.window_mode     = BS_HOST_WINDOW_HEADLESS;
+        hci2.temper_override = tf;
+        bs_host_t *h2 = bs_host_create(&hci2);
+        int reg_rc = h2 ? bs_host_register_contract(h2, p_overlay_get_contract_v1()) : BS_FORGE_ERR_INVALID;
+        unsetenv("BS_OVERLAY_DISABLE_IPC");
+        if (!h2 || reg_rc != BS_FORGE_OK) {
+            fprintf(stderr, "FAIL T4: host2 or overlay register failed\n");
+            if (h2) bs_host_destroy(h2);
+            (void)bs_os_unlink(tf);
+            return 1;
+        }
+        p_overlay_service_v1_t *ovl2 =
+            (p_overlay_service_v1_t *)bs_host_lookup_service(h2, P_OVERLAY_SERVICE_NAME);
+        p_overlay_create_desc_t d_bad, d_ok;
+        (void)bs_mem_zero(NULL, &d_bad, sizeof(d_bad));
+        (void)bs_mem_zero(NULL, &d_ok, sizeof(d_ok));
+        d_bad.size = (uint32_t)sizeof(d_bad);
+        d_bad.surface_kind = P_OVL_SURFACE_CPU_BGRA; d_bad.width = 256u; d_bad.height = 64u;
+        d_ok.size = (uint32_t)sizeof(d_ok);
+        d_ok.surface_kind = P_OVL_SURFACE_CPU_BGRA; d_ok.width = 128u; d_ok.height = 64u;
+        uint32_t id_bad = 0u, id_ok = 0u;
+        int rc_bad = ovl2->create_overlay(ovl2->ctx, &d_bad, NULL, NULL, &id_bad);
+        int rc_ok  = ovl2->create_overlay(ovl2->ctx, &d_ok,  NULL, NULL, &id_ok);
+        if (id_ok != 0u) ovl2->destroy_overlay(ovl2->ctx, id_ok);
+        bs_host_destroy(h2);
+        (void)bs_os_unlink(tf);
+        if (rc_bad != P_OVL_ERR_INVALID || rc_ok != P_OVL_OK || id_ok == 0u) {
+            fprintf(stderr, "FAIL T4_OVERLAY_TEMPER_DIM_CLAMP: rc_bad=%d rc_ok=%d id_ok=%u\n",
+                    rc_bad, rc_ok, id_ok);
+            return 1;
+        }
+        printf("[PASS] T4_OVERLAY_TEMPER_DIM_CLAMP: 256x64 rejected (%d), 128x64 accepted (%d) under max_tex_dim_2d=128\n",
+               rc_bad, rc_ok);
+    }
     return 0;
 }

@@ -6,6 +6,7 @@
 #include "p_overlay_surfaces.h"
 #include "bs_bellows_lock.h"
 #include "bs_bellows_mem_ops.h"
+#include "bs_forge_temper_contract.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -41,6 +42,7 @@ struct p_ovl_surface_mgr {
     bs_mem_t                             *mem;
     const bs_forge_resource_service_v1_t *res_svc;
     const bs_forge_window_service_v1_t   *win_svc;
+    const bs_forge_temper_service_v1_t   *temper_svc;
     bs_lock_t                             lock;
     uint32_t                              next_id;
     uint64_t                              frames_presented;
@@ -191,13 +193,15 @@ static int init_slot_backing(p_ovl_surface_mgr_t *mgr, p_ovl_slot_t *s) {
 
 p_ovl_surface_mgr_t *p_ovl_surf_create_mgr(bs_mem_t *mem,
                                              const bs_forge_resource_service_v1_t *res_svc,
-                                             const bs_forge_window_service_v1_t *win_svc) {
+                                             const bs_forge_window_service_v1_t *win_svc,
+                                             const bs_forge_temper_service_v1_t *temper_svc) {
     p_ovl_surface_mgr_t *mgr = (p_ovl_surface_mgr_t *)bs_mem_host_calloc(mem, 1u, sizeof(*mgr));
     if (!mgr) return NULL;
-    mgr->mem     = mem;
-    mgr->res_svc = res_svc;
-    mgr->win_svc = win_svc;
-    mgr->lock    = (bs_lock_t)BS_LOCK_INIT;
+    mgr->mem        = mem;
+    mgr->res_svc    = res_svc;
+    mgr->win_svc    = win_svc;
+    mgr->temper_svc = temper_svc;
+    mgr->lock       = (bs_lock_t)BS_LOCK_INIT;
     mgr->next_id = 1u;
     return mgr;
 }
@@ -233,6 +237,12 @@ int p_ovl_surf_create(p_ovl_surface_mgr_t *mgr, const p_overlay_create_desc_t *d
     tmp.z_order      = desc->z_order;
     tmp.width        = desc->width ? desc->width : 256u;
     tmp.height       = desc->height ? desc->height : 256u;
+    if (mgr->temper_svc && mgr->temper_svc->vt && mgr->temper_svc->vt->validate_tex_dims &&
+        !mgr->temper_svc->vt->validate_tex_dims(mgr->temper_svc->temper,
+                                                BS_TEMPER_TEX_DIM_2D,
+                                                tmp.width, tmp.height, 1u)) {
+        return P_OVL_ERR_INVALID;
+    }
     tmp.pixel_format = desc->pixel_format ? desc->pixel_format : BS_CORE_FMT_BGRA8_UNORM;
     tmp.visible      = 1u;
     tmp.input_mode   = desc->input_mode;

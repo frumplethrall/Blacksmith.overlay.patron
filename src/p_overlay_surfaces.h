@@ -15,6 +15,7 @@
 
 #include <stdint.h>
 
+typedef struct bs_forge_temper_service_v1 bs_forge_temper_service_v1_t;
 typedef struct p_ovl_surface_mgr p_ovl_surface_mgr_t;
 
 /* Compact read-only snapshot used by Layer-2 input arbitration outside locks. */
@@ -32,7 +33,8 @@ typedef struct p_ovl_input_target {
 
 p_ovl_surface_mgr_t *p_ovl_surf_create_mgr(bs_mem_t *mem,
                                              const bs_forge_resource_service_v1_t *res_svc,
-                                             const bs_forge_window_service_v1_t *win_svc);
+                                             const bs_forge_window_service_v1_t *win_svc,
+                                             const bs_forge_temper_service_v1_t *temper_svc);
 void                  p_ovl_surf_destroy_mgr(p_ovl_surface_mgr_t *mgr);
 
 int   p_ovl_surf_create(p_ovl_surface_mgr_t *mgr, const p_overlay_create_desc_t *desc,

@@ -10,7 +10,7 @@ liboverlay_widget.dylib: widget_plugin.c
 
 overlay_widget_host: host_main.c
 	$(CC) -arch arm64 -O2 -std=c23 -Wall -Wextra -Werror \
-		-I$(BLACKSMITH_SDK)/include -L$(BLACKSMITH_SDK)/lib -lblacksmith_host \
+		-I$(BLACKSMITH_SDK)/include $(BLACKSMITH_SDK)/lib/blacksmith.bsmith \
 		-Wl,-rpath,$(abspath $(BLACKSMITH_SDK)/lib) \
 		$< -o $@
 

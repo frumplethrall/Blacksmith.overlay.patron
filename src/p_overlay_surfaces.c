@@ -167,8 +167,10 @@ static int init_slot_backing(p_ovl_surface_mgr_t *mgr, p_ovl_slot_t *s) {
     if (s->surface_kind != P_OVL_SURFACE_CPU_BGRA && s->surface_kind != P_OVL_SURFACE_GPU_TEX) {
         return P_OVL_OK;
     }
+    const bs_temper_profile_t *tp = mgr->temper_svc ? mgr->temper_svc->profile : NULL;
     for (uint32_t b = 0u; b < 2u; b++) {
-        s->iosurf[b] = bs_mem_iosurface_create(mgr->mem, s->width, s->height, s->pixel_format);
+        s->iosurf[b] = bs_mem_iosurface_create_for_temper(
+            mgr->mem, tp, s->width, s->height, s->pixel_format);
         if (!s->iosurf[b]) return P_OVL_ERR_NOMEM;
         if (s->surface_kind == P_OVL_SURFACE_GPU_TEX) {
             if (!mgr->res_svc || !mgr->res_svc->res || !mgr->res_svc->vt ||

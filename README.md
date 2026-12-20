@@ -2,7 +2,7 @@
 
 The **Overlay Compositor Patron (`overlay.patron`)** powers interactive in-game overlays, widgets, Win32 layered topmost windows, and crash-isolated companion apps (such as BlishHUD, WeMod, DPS meters, or [Spotify Mini-Player](https://github.com/frumplethrall/Blacksmith.spotify.patron)) directly inside Blacksmith's game window — staying visible even in **macOS native Full Screen Spaces**.
 
-- **Patron Version:** `0.1.0.3` (Minimum Blacksmith SDK: `0.4.0.0`, `sdk_abi = 1`)
+- **Patron Version:** `0.1.1.0` (Minimum Blacksmith SDK: `0.4.1.0`, `sdk_abi = 1`)
 - **Provides:** `feature.overlay` (`"overlay.v1"`)
 - **Requires:** None (Blacksmith Forge Runtime only)
 - **Event Priority:** `BS_FORGE_PRIO_OVERLAY` (`100` — receives input first and consumes hits cleanly)

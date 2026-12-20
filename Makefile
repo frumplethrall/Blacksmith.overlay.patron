@@ -11,7 +11,7 @@ include $(subst $(_BS_SP),\$(_BS_SP),$(BLACKSMITH_SDK))/share/blacksmith-sdk.mk
 
 PATRON_NAME     := overlay
 PATRON_TITLE    := Blacksmith Overlay Compositor Patron
-PATRON_VERSION  := 0.1.0.3
+PATRON_VERSION  := 0.1.1.0
 PATRON_PROVIDES := feature.overlay
 PATRON_REQUIRES :=
 

@@ -1,0 +1,9 @@
+# Blacksmith Patron Self-Test Profile — Blacksmith Overlay HUD
+schema = 1
+name = Blacksmith Overlay HUD
+kind = overlay
+capability = feature.overlay
+requires =
+stage_ms = 0
+show_huds = 1
+description = Renders the live Test Build status banner and overlay HUD layers on the window.

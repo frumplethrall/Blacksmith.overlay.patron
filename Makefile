@@ -45,12 +45,12 @@ $(ENTRY_OBJ): $(BS_SDK_ENTRY_C_MK) | $(OBJ)
 		-DBS_PATRON_META_STEM='"overlay"' -DBS_PATRON_META_TITLE='"$(PATRON_TITLE)"' \
 		-c "$<" -o $@
 
-$(BUNDLE_BIN): $(OBJS) $(ENTRY_OBJ) $(BS_SDK_HOST_LIB_MK) | $(BUILD)
+$(BUNDLE_BIN): $(OBJS) $(ENTRY_OBJ) $(BS_SDK_HOST_LIB_MK) overlay.test | $(BUILD)
 	$(BS_CC) $(BS_PATRON_LDFLAGS) -o $(OBJ)/overlay.bin $(OBJS) $(ENTRY_OBJ) "$(BS_SDK_HOST_LIB)"
 	"$(BS_SDK_PACK)" --name "$(PATRON_NAME)" --bin "$(OBJ)/overlay.bin" --out "$(BUNDLE)" \
 		--title "$(PATRON_TITLE)" --version "$(PATRON_VERSION)" \
 		--min-sdk "$(BS_SDK_VERSION)" \
-		--provides "$(PATRON_PROVIDES)"
+		--provides "$(PATRON_PROVIDES)" --test overlay.test
 	@rm -f "$(OBJ)/overlay.bin"
 
 $(LIB_OVL_CLIENT): $(CLIENT_OBJS) $(BS_SDK_BELLOWS_LIB_MK) p_overlay_client.exp | $(BUILD)

@@ -1,38 +1,40 @@
 # Blacksmith Overlay Compositor Patron (`frumplethrall/Blacksmith.overlay.patron`)
 
-The **Overlay Compositor Patron (`overlay.patron`)** powers interactive in-game overlays, widgets, Win32 layered topmost windows, and crash-isolated companion apps (such as BlishHUD, WeMod, DPS meters, or [Spotify Mini-Player](https://github.com/frumplethrall/Blacksmith.spotify.patron)) directly inside Blacksmith's game window — staying visible even in **macOS native Full Screen Spaces**.
+[![Latest Release](https://img.shields.io/github/v/release/frumplethrall/Blacksmith.overlay.patron?display_name=tag&label=Release)](https://github.com/frumplethrall/Blacksmith.overlay.patron/releases/latest)
 
-- **Patron Version:** `0.1.1.0` (Minimum Blacksmith SDK: `0.4.2.0`, `sdk_abi = 1`)
-- **Provides:** `feature.overlay` (`"overlay.v1"`)
-- **Requires:** None (Blacksmith Forge Runtime only)
-- **Event Priority:** `BS_FORGE_PRIO_OVERLAY` (`100` — receives input first and consumes hits cleanly)
-- **Category:** Overlay & HUD *(Recommended)*
+**Blacksmith Overlay Compositor Patron (`overlay.patron`)** composites interactive in-game overlays, HUD widgets, Win32 layered topmost windows, and crash-isolated out-of-process companion apps (such as BlishHUD, WeMod, DPS meters, or [Spotify Mini-Player](https://github.com/frumplethrall/Blacksmith.spotify.patron)) directly inside [Blacksmith Forge](https://github.com/frumplethrall/Blacksmith.forge)'s game window—remaining visible even in native macOS Full Screen Spaces.
+
+Built strictly against the [Blacksmith SDK](https://github.com/frumplethrall/Blacksmith.sdk), `overlay.patron` runs at overlay priority in Forge's event pipeline so interactive overlays consume pointer and keyboard input cleanly before events reach the underlying game.
+
+- **Capabilities Provided:** `feature.overlay`
+- **Dependencies:** Standalone (requires no other Patron)
+- **License:** [MIT License](LICENSE)
 
 ---
 
-## How `overlay.patron` Works
+## How It Works
 
 ```mermaid
 flowchart LR
-    INP["In-Process Overlay Plugin\n(e.g. spotify.patron / ImGui)\np_overlay_plugin_v1_t"]
-    CMP["Out-of-Process Companion App\n(BlishHUD / WeMod / Swift / Electron)\nlibp_overlay_client.dylib"]
-    WINE["Wine WS_EX_LAYERED Topmost HWND\n(Shopkeep Ingress)"]
-    OVL["overlay.patron (MH_BUNDLE)\n14 Z-Ordered Surfaces · Hit-Test & Modal Arbiter · kqueue IPC"]
-    WIN["Blacksmith Window Shell\n(host.window.v1 -> CoreAnimation Layers)"]
+    InProc["In-Process Overlay Plugin\n(e.g. spotify.patron · Custom HUDs)"]
+    Comp["Out-of-Process Companion App\n(BlishHUD · WeMod · Swift · Electron)\nlibp_overlay_client.dylib"]
+    Wine["Win32 Layered Topmost Window\n(Shopkeep Ingress)"]
+    Ovl["overlay.patron (MH_BUNDLE)\nZ-Ordered Surfaces · Input Arbiter · Local IPC"]
+    Win["Blacksmith Window Shell\n(CoreAnimation Overlay Layers)"]
 
-    INP --> OVL
-    CMP -. "AF_UNIX + SCM_RIGHTS SHM" .-> OVL
-    WINE --> OVL
-    OVL --> WIN
+    InProc --> Ovl
+    Comp -. "Shared-Memory Local IPC" .-> Ovl
+    Wine --> Ovl
+    Ovl --> Win
 ```
 
-### Three Live Input Modes
-- **`P_OVL_INPUT_PASSTHROUGH`:** Click-through HUDs (DPS meters, timers, song banners) — all input goes straight to the game.
-- **`P_OVL_INPUT_HITTEST`:** Clickable widgets (BlishHUD style) — clicks inside registered hit rects are consumed by the overlay (`BS_FORGE_CONSUMED`), while clicks outside pass to the game.
-- **`P_OVL_INPUT_MODAL`:** Full interactive menus (Steam Overlay / WeMod style) — automatically releases FPS relative-mouse lock (`GCMouse`) and restores it when closed.
+### Input Arbitration Modes
+- **Passthrough:** Click-through HUDs (meters, timers, status banners) where all pointer and keyboard input passes directly to the game.
+- **Hit-Test:** Selective widget interaction where pointer events inside registered widget bounds are consumed by the overlay while events outside continue to the game.
+- **Modal:** Full interactive menus that automatically release relative-mouse capture while open and restore it on dismiss.
 
-### Companion App SDK (`libp_overlay_client.dylib`)
-This repository also builds **`libp_overlay_client.dylib`** (`include/p_overlay_client.h`), linking strictly `/usr/lib/libSystem.B.dylib` (zero Apple UI/Metal frameworks), plus two runnable examples (`examples/overlay_inproc_widget` and `examples/overlay_companion_ipc`). See `OVERLAY_PLUGIN_GUIDE.md` in [Blacksmith.sdk](https://github.com/frumplethrall/Blacksmith.sdk) for the full developer walkthrough.
+### Companion Client Library (`libp_overlay_client.dylib`)
+This repository also builds **`libp_overlay_client.dylib`** and runnable in-process and out-of-process examples (`examples/`), with zero dependency on Apple UI or Metal frameworks. See `OVERLAY_PLUGIN_GUIDE.md` in [Blacksmith.sdk](https://github.com/frumplethrall/Blacksmith.sdk) for the integration guide.
 
 ---
 

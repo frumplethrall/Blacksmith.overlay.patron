@@ -38,27 +38,19 @@ This repository also builds **`libp_overlay_client.dylib`** and runnable in-proc
 
 ---
 
-## Installing (Players)
+## Installation & Build
 
-- **Recommended (1-Click):** Open [Blacksmith](https://github.com/frumplethrall/Blacksmith) → **03 PATRONS** → install **Blacksmith Overlay Compositor Patron**.
-- **Manual:** Download `overlay.patron.zip` from [Releases](https://github.com/frumplethrall/Blacksmith.overlay.patron/releases), unzip `overlay.patron`, and drop it into `~/Library/Application Support/Blacksmith/Patrons/`.
-
----
-
-## Building, Auditing & Testing (Developers)
-
-Built strictly against an installed **[Blacksmith SDK](https://github.com/frumplethrall/Blacksmith.sdk)** (`BLACKSMITH_SDK`, default `~/Library/Application Support/Blacksmith/SDK`):
-
-```sh
-make          # build signed build/overlay.patron + libp_overlay_client.dylib
-make audit    # verify MH_BUNDLE, 1 export, 0 frameworks, 0 globals, deep codesign
-make test     # run overlay compositor, hit-test/modal arbitration, and kqueue IPC tests
-make release  # stage verified Release Build/Patrons/overlay.patron
-make install  # install into ~/Library/Application Support/Blacksmith/Patrons/
-```
+- **Blacksmith App:** Install and update `overlay.patron` from the **Patrons** tab in [Blacksmith.app](https://github.com/frumplethrall/Blacksmith). Blacksmith verifies the release archive against [`blacksmith-source.json`](blacksmith-source.json) before installing into `~/Library/Application Support/Blacksmith/Patrons/`.
+- **Building from Source:** Requires Apple Silicon macOS and an installed [Blacksmith SDK](https://github.com/frumplethrall/Blacksmith.sdk) (`BLACKSMITH_SDK`, default `~/Library/Application Support/Blacksmith/SDK`):
+  ```sh
+  make          # Build signed overlay.patron and libp_overlay_client.dylib
+  make audit    # Verify bundle structure, single export, isolation, and codesign
+  make test     # Run overlay compositor, input arbitration, and IPC test suites
+  make install  # Install into ~/Library/Application Support/Blacksmith/Patrons/
+  ```
 
 ---
 
-## Valid Source & Releases
+## Licensing
 
-Ships a verified `blacksmith-source.json` (`kind = "patron"`) stamped with live SHA-256 checksums on every GitHub Release for one-click updates in Blacksmith.
+- **Blacksmith Overlay Compositor Patron (`frumplethrall/Blacksmith.overlay.patron`):** [MIT License](LICENSE).
